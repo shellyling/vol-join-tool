@@ -251,7 +251,7 @@
 
 <script>
 /* 季打收退費小幫手 */
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const APP_DATE = '2026-12-30';
 const STORE_KEY = 'seasonFee.v1';
 const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
@@ -294,7 +294,7 @@ function calcMember(season, m){
     o.due = 0;
   }
   // 退款進位到整數（例如 20.5 → 21），設定裡可以關掉
-  if (season.roundUp !== false) o.refund = Math.ceil(o.refund - 1e-9);
+  if (season.roundUp !== false) o.refund = Math.ceil(o.refund - 1e-9) || 0; // || 0：避免全勤時出現 -0
   o.noAC = r1(o.noAC);
   o.charged = r1(o.attended*fee);
   if (season.nextFee) o.next = r1(Number(season.nextFee) - o.refund);
@@ -441,7 +441,7 @@ function carryOver(prev, cur){
 /* 感謝語：依身分（續打／新加入／退季打／計次）切換，{name} 換成名字 */
 const THANKS_DEFAULT = {
   stay: '{name}，感謝這一季有你的陪伴，跟你打球的氣氛真的很棒！希望能和你在新的一季繼續並肩作戰、開心打球、保持健康、持續進步。新的一季也請多多指教喔 🏐',
-  join: '{name}，歡迎加入週一板城季打！很開心多了你這位新夥伴，有任何問題隨時找我，一起開心打球喔 🏐',
+  join: '{name}，歡迎加入週一板城季打！很開心多了你這位新夥伴，有任何問題隨時找我，一起開心打球喔 🏐\n\n💰 費用（預估，簽約後正式公告）\n・季打：每次 275 元 × 13 次 = 3,575 元\n・臨打：每次 285 元\n・季末退費：請假每次退 275 元，沒開冷氣每次退 41 元\n・週五 19:00 前請假才退費；之後請假要自備代打，找不到就不退',
   left: '{name}，謝謝你一直以來的陪伴！希望你在這一季打得開心，下一季雖然先休息，但週一板城永遠歡迎你，想打球隨時回來找我喔 🏐'
 };
 /* 身分只看名單比對：上一季有、這一季也有＝續打；這一季才有＝新加入；這一季沒有＝退季打（計次不是身分） */
