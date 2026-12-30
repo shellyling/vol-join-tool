@@ -53,6 +53,9 @@
   .lock button{width:100%;font:inherit;font-size:16px;font-weight:700;padding:12px;border:0;border-radius:12px;background:var(--gold);color:var(--navy);cursor:pointer}
   .lock button:disabled{opacity:.6}
   .lock .err{color:var(--x);font-size:14px;margin:10px 0 0}
+  .feedback{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;text-align:center}
+  .feedback p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .feedback a{display:inline-block;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none}
   .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:24px;text-align:center;color:var(--muted)}
 </style>
 </head>
@@ -74,9 +77,10 @@
   <div class="field" id="nameField"><label for="nameSel">選你的名字</label><select id="nameSel"><option value="">請選擇</option></select></div>
   <div id="out"><div class="empty">選了名字就會看到你的費用明細</div></div>
   <details class="fold" id="ruleBox" hidden><summary>計算說明</summary><p class="note" id="rule"></p></details>
+  <div class="feedback"><p>對季打有任何建議或問題，歡迎告訴團長</p><a href="https://forms.gle/Qo28zbgvtwSNHCGFA" target="_blank" rel="noopener noreferrer">💬 填寫回饋單</a></div>
 </main>
 <script>
-const QUERY_VERSION = '1.10.0';
+const QUERY_VERSION = '1.11.0';
 const $ = s => document.querySelector(s);
 let data = null;
 const KIND_KEY = {'續打':'stay','新加入':'join','退季打':'left'};
