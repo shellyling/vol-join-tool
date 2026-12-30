@@ -101,6 +101,10 @@
   .me .big .amt b{font-size:28px;color:var(--x)}
   .me dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
   .me dt{color:var(--muted)} .me dd{margin:0}
+  .me dl.main{font-size:15px} .me dl.main dt{color:var(--navy-2)} .me dl.main dd{font-weight:700;color:var(--navy)}
+  .me .minor{margin-top:12px;padding:10px 12px 12px;background:#F3F1EB;border-top:1px dashed #CFC8B6;border-radius:10px}
+  .me .minor-h{font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.05em}
+  .me .minor dl{font-size:13px} .me .minor dt,.me .minor dd{color:var(--muted)}
   .grid1{display:grid;gap:10px}
   textarea.thx{min-height:72px;margin-top:4px;color:var(--text)}
   .thanks{background:var(--gold-soft);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.7;color:var(--navy)}
@@ -247,7 +251,7 @@
 
 <script>
 /* 季打收退費小幫手 */
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const APP_DATE = '2026-12-30';
 const STORE_KEY = 'seasonFee.v1';
 const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
@@ -561,6 +565,14 @@ function renderAtt(s){
   $('#attTable').innerHTML = h;
 }
 
+/* 個人明細分兩區：主要資訊在上，次要資訊放下方灰字區 */
+const MAIN_ROWS = ['身分','本季收費','收費方式','季費'];
+function detailHtml(rows){
+  const dl = rs => rs.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const main = MAIN_ROWS.map(k => rows.find(r => r[0] === k)).filter(Boolean);
+  const minor = rows.filter(r => !MAIN_ROWS.includes(r[0]));
+  return `<dl class="main">${dl(main)}</dl>` + (minor.length ? `<div class="minor"><div class="minor-h">其他明細</div><dl>${dl(minor)}</dl></div>` : '');
+}
 function personCard(s, m, c){
   const pp = m.type === 'pp';
   const chips = s.games.map((g, gi) => {
@@ -582,11 +594,11 @@ function personCard(s, m, c){
   if (cr) rows.unshift(['身分', cr.status]);
   if (cr) rows.push(['本季收費', cr.kind === '計次' ? `計次，退上季冷氣費 ${money(cr.prevRefund)} 元` : `${money(cr.seasonFee)} − ${money(cr.prevRefund)}（${esc(co.prev.name)} 退款）= ${cr.net >= 0 ? '應繳 ' + money(cr.net) : '應退 ' + money(-cr.net)} 元`]);
   return `<div class="me"><div class="big"><h3>${esc(m.name)}</h3><div class="amt">${cr ? `<small>本季${cr.net >= 0 ? '應繳' : '應退'}</small><b>${money(Math.abs(cr.net))}</b> 元` : `<small>${pp ? '計次+冷氣' : '季末退款'}</small><b>${money(c.refund)}</b> 元`}</div></div>
-    <dl>${rows.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${cr ? thanksHtml(thanksFor(s, cr.status, m.name)) : ''}<div class="chips">${chips}</div></div>`;
+    ${detailHtml(rows)}${cr ? thanksHtml(thanksFor(s, cr.status, m.name)) : ''}<div class="chips">${chips}</div></div>`;
 }
 function leftCard(s, r, prevName){
   return `<div class="me"><div class="big"><h3>${esc(r.name)}</h3><div class="amt"><small>本季應退</small><b>${money(-r.net)}</b> 元</div></div>
-    <dl><dt>身分</dt><dd>退季打</dd><dt>本季收費</dt><dd>不收季費，退 ${esc(prevName)} 退款 ${money(r.prevRefund)} 元</dd></dl>${thanksHtml(thanksFor(s, '退季打', r.name))}</div>`;
+    ${detailHtml([['身分','退季打'], ['本季收費', `不收季費，退 ${esc(prevName)} 退款 ${money(r.prevRefund)} 元`]])}${thanksHtml(thanksFor(s, '退季打', r.name))}</div>`;
 }
 function leftMessage(s, r, prevName){
   const t = thanksFor(s, '退季打', r.name);
