@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2A44">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>季打費用查詢</title>
+<style>
+  :root{--navy:#1F2A44;--navy-2:#2E3B5C;--gold:#C9A227;--gold-soft:#F3E7C2;--ivory:#FAF7F0;--line:#E6E0D2;
+    --text:#1F2433;--muted:#6B6F7B;--v:#2F7D5B;--v-bg:#E3F2EA;--x:#9A3B45;--x-bg:#F6E3E5;--radius:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ivory);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+  header{background:var(--navy);color:#fff;padding:16px;border-bottom:3px solid var(--gold)}
+  header h1{margin:0;font-size:18px} header h1 span{color:var(--gold)}
+  header p{margin:6px 0 0;color:#c9cfe0;font-size:13px}
+  main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  label{display:block;font-weight:700;color:var(--navy);margin:0 0 6px}
+  select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+  .field{margin-bottom:14px}
+  .me{background:#fff;border:2px solid var(--gold);border-radius:var(--radius);padding:16px}
+  .big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+  .big h2{margin:0;font-size:22px;color:var(--navy)}
+  .amt{text-align:right} .amt small{display:block;color:var(--muted);font-size:12px} .amt b{font-size:30px;color:var(--x)}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:15px}
+  dt{color:var(--muted)} dd{margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .chip{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line)}
+  .chip.V{background:var(--v-bg);color:var(--v);border-color:#bfe0cf} .chip.X{background:var(--x-bg);color:var(--x);border-color:#ecc7cc}
+  .chip.C{background:#eee;color:#666} .chip.P{background:#fff;color:#aaa;border-style:dashed}
+  .note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}
+  .thanks{background:var(--gold-soft);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px;line-height:1.7;color:var(--navy)}
+  .fold{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .fold summary{cursor:pointer;color:var(--navy);font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .fold summary::-webkit-details-marker{display:none}
+  .fold summary::after{content:'展開 ▾';color:var(--muted);font-weight:400;font-size:13px}
+  .fold[open] summary::after{content:'收起 ▴'}
+  #ruleBox{margin-top:16px} #ruleBox .note{margin-top:8px}
+  .fold .chips{margin-top:10px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--gold);background:#fff;color:var(--navy);cursor:pointer}
+  .seg button.on{background:var(--gold);font-weight:700}
+  .lock{background:#fff;border:2px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .lock input[type=password]{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .lock .remember{display:flex;gap:8px;align-items:center;font-weight:400;color:var(--muted);font-size:14px;margin-bottom:12px}
+  .lock button{width:100%;font:inherit;font-size:16px;font-weight:700;padding:12px;border:0;border-radius:12px;background:var(--gold);color:var(--navy);cursor:pointer}
+  .lock button:disabled{opacity:.6}
+  .lock .err{color:var(--x);font-size:14px;margin:10px 0 0}
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:24px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏐 季打<span>費用</span>查詢</h1>
+  <p id="sub">讀取中…</p>
+</header>
+<main>
+  <div class="field" id="seasonField" hidden><label for="seasonSel">季別</label><select id="seasonSel"></select></div>
+  <form class="lock" id="lockBox" hidden autocomplete="on">
+    <label for="pw">查詢密碼</label>
+    <input type="text" name="username" value="季打費用查詢" autocomplete="username" hidden>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="請輸入團長公告的密碼">
+    <label class="remember"><input type="checkbox" id="remember" checked> 在這台裝置記住</label>
+    <button type="submit" id="unlock">查看費用</button>
+    <p class="err" id="pwErr" hidden>密碼不對，請再試一次</p>
+  </form>
+  <div class="field" id="nameField"><label for="nameSel">選你的名字</label><select id="nameSel"><option value="">請選擇</option></select></div>
+  <div id="out"><div class="empty">選了名字就會看到你的費用明細</div></div>
+  <details class="fold" id="ruleBox" hidden><summary>計算說明</summary><p class="note" id="rule"></p></details>
+</main>
+<script>
+const QUERY_VERSION = '1.9.0';
+const $ = s => document.querySelector(s);
+let data = null;
+const KIND_KEY = {'續打':'stay','新加入':'join','退季打':'left'};
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(x){ return (Math.round(Number(x)*10)/10).toLocaleString('zh-TW', {maximumFractionDigits:1}); }
+/* data.json 讀進來先整理：數字一律轉成數字、文字一律轉成文字，避免檔案被改過時插入網頁程式 */
+function cleanData(d){
+  const N = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
+  const n0 = v => N(v) ?? 0; const S = v => (v === null || v === undefined) ? '' : String(v);
+  const carry = c => c ? {prevSeason: S(c.prevSeason), prevRefund: n0(c.prevRefund), seasonFee: n0(c.seasonFee), net: n0(c.net), kind: S(c.kind), status: S(c.status)} : null;
+  return {updated: S(d.updated), current: n0(d.current), seasons: d.seasons.map(s => ({
+    name: S(s.name), fee: n0(s.fee), acRefund: n0(s.acRefund), nextFee: N(s.nextFee),
+    thanks: s.thanks ? {stay: S(s.thanks.stay), join: S(s.thanks.join), left: S(s.thanks.left)} : null,
+    games: (s.games || []).map(g => ({date: S(g.date), noAC: n0(g.noAC), cancel: !!g.cancel, played: !!g.played})),
+    leavers: (s.leavers || []).map(l => ({name: S(l.name), carry: carry(l.carry)})),
+    people: (s.people || []).map(p => ({name: S(p.name), type: p.type === 'pp' ? 'pp' : 'sp', marks: (p.marks || []).map(m => m === 'V' || m === 'X' ? m : ''),
+      attended: n0(p.attended), leave: n0(p.leave), noAC: n0(p.noAC), seasonFee: n0(p.seasonFee), refund: n0(p.refund), due: n0(p.due), next: N(p.next), carry: carry(p.carry)}))
+  }))};
+}
+function season(){ return data.seasons[+$('#seasonSel').value] || data.seasons[0]; }
+
+function list(){ const s = season(); return s.people.concat((s.leavers || []).map(l => ({...l, type: 'left'}))); }
+function kindOf(p){ return p.carry ? (p.carry.status || ({'續留':'續打','新加入':'新加入','退出':'退季打'})[p.carry.kind] || '') : ''; }
+function thanks(s, p){ const k = KIND_KEY[kindOf(p)]; const t = k && s.thanks ? s.thanks[k] : ''; return t ? `<div class="thanks">${esc(t.split('{name}').join(p.name)).replace(/\n/g,'<br>')}</div>` : ''; }
+function renderNames(){
+  const s = season(); const all = list();
+  const keep = localStorage.getItem('seasonFeeQuery.name') || '';
+  $('#nameSel').innerHTML = '<option value="">請選擇</option>' +
+    all.map((p, i) => [p, i]).map(([p, i]) => `<option value="${i}" ${p.name === keep ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  $('#ruleBox').hidden = false; $('#rule').textContent = `每場 ${s.fee} 元（含冷氣）。季末退款 = 請假場數 × ${s.fee} ＋ 有到但沒冷氣的場數 × ${s.acRefund}（只開 1 台算 0.5 場），退款進位到整數。計次的人只退冷氣費。數字有疑問請找團長。`;
+  render();
+}
+function render(){
+  const s = season(); const i = $('#nameSel').value;
+  if (i === '') { $('#out').innerHTML = '<div class="empty">選了名字就會看到你的費用明細</div>'; return; }
+  const p = list()[+i];
+  localStorage.setItem('seasonFeeQuery.name', p.name);
+  if (p.type === 'left') {
+    $('#out').innerHTML = `<div class="me"><div class="big"><h2>${esc(p.name)}</h2><div class="amt"><small>本季應退</small><b>${money(-p.carry.net)}</b> 元</div></div>
+      <dl><dt>身分</dt><dd>退季打</dd><dt>本季收費</dt><dd>不收季費，退 ${esc(p.carry.prevSeason)} 退款 ${money(p.carry.prevRefund)} 元</dd></dl>${thanks(s, p)}</div>`;
+    return;
+  }
+  const pp = p.type === 'pp';
+  const acLine = p.noAC ? `${p.noAC} 場 × ${s.acRefund} = ${money(p.noAC * s.acRefund)} 元` : '沒有';
+  const rows = pp
+    ? [['收費方式','計次'], ['出席', `${p.attended} 場 × ${s.fee} = ${money(p.due)} 元`], ['沒冷氣', acLine]]
+    : [['收費方式','季打'], ['季費', `${s.games.length} 場 × ${s.fee} = ${money(p.seasonFee)} 元`], ['出席', `${p.attended} 場`],
+       ['請假', `${p.leave} 場 × ${s.fee} = ${money(p.leave * s.fee)} 元`], ['沒冷氣', acLine]]
+       .concat(p.next !== null && p.next !== undefined ? [['下季應繳', `${money(s.nextFee)} − ${money(p.refund)} = ${money(p.next)} 元`]] : []);
+  if (p.carry) rows.unshift(['身分', kindOf(p)]);
+  if (p.carry) rows.splice(1, 0, ['本季收費', p.carry.kind === '計次' ? `計次，退 ${esc(p.carry.prevSeason)} 冷氣費 ${money(p.carry.prevRefund)} 元`
+    : `${money(p.carry.seasonFee)} − ${money(p.carry.prevRefund)}（${esc(p.carry.prevSeason)} 退款）= ${p.carry.net >= 0 ? '應繳 ' + money(p.carry.net) : '應退 ' + money(-p.carry.net)} 元`]);
+  const chips = s.games.map((g, gi) => {
+    if (!g.played) return `<span class="chip P">${esc(g.date)} 未打</span>`;
+    if (g.cancel) return `<span class="chip C">${esc(g.date)} 停打</span>`;
+    const mk = p.marks[gi] || '';
+    const ac = mk === 'V' && g.noAC ? (g.noAC === 1 ? '・沒冷氣' : '・開1台') : '';
+    return mk === 'V' ? `<span class="chip V">${esc(g.date)} 出席${ac}</span>` : `<span class="chip X">${esc(g.date)} ${mk ? '請假' : '空白'}</span>`;
+  }).join('');
+  $('#out').innerHTML = `<div class="me"><div class="big"><h2>${esc(p.name)}</h2><div class="amt">${p.carry ? `<small>本季${p.carry.net >= 0 ? '應繳' : '應退'}</small><b>${money(Math.abs(p.carry.net))}</b> 元` : `<small>${pp ? '計次+冷氣' : '季末退款'}</small><b>${money(p.refund)}</b> 元`}</div></div>
+    <dl>${rows.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${thanks(s, p)}<details class="fold"><summary>出席日期（${s.games.length} 場）</summary><div class="chips">${chips}</div></details></div>`;
+}
+$('#seasonSel').onchange = renderNames;
+$('#nameSel').onchange = render;
+$('#nameField').hidden = false;
+
+/* 加密的 data.json：輸入密碼後在瀏覽器裡解開，密碼不會送出去 */
+const KEY_STORE = 'seasonFeeQuery.key';
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function deriveKey(pw, enc){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: unb64(enc.salt), iterations: Number(enc.iter) || 600000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+}
+async function decryptWith(key, enc){
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(enc.iv)}, key, unb64(enc.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryStoredKey(enc){
+  try {
+    const st = JSON.parse(localStorage.getItem(KEY_STORE) || 'null');
+    if (!st || st.salt !== enc.salt) return null;
+    const key = await crypto.subtle.importKey('raw', unb64(st.k), {name: 'AES-GCM'}, false, ['decrypt']);
+    return await decryptWith(key, enc);
+  } catch (e) { localStorage.removeItem(KEY_STORE); return null; }
+}
+function showLock(enc){
+  $('#lockBox').hidden = false; $('#nameField').hidden = true;
+  $('#sub').textContent = '請輸入密碼'; $('#out').innerHTML = '';
+  $('#lockBox').onsubmit = async ev => {
+    ev.preventDefault();
+    const pw = $('#pw').value; if (!pw) return;
+    $('#unlock').disabled = true; $('#unlock').textContent = '解開中…'; $('#pwErr').hidden = true;
+    try {
+      const key = await deriveKey(pw, enc);
+      const d = await decryptWith(key, enc);
+      if ($('#remember').checked) {
+        const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+        localStorage.setItem(KEY_STORE, JSON.stringify({salt: enc.salt, k: btoa(String.fromCharCode(...raw))}));
+      } else localStorage.removeItem(KEY_STORE);
+      $('#pw').value = ''; $('#lockBox').hidden = true; $('#nameField').hidden = false;
+      start(d);
+    } catch (e) { $('#pwErr').hidden = false; }
+    $('#unlock').disabled = false; $('#unlock').textContent = '查看費用';
+  };
+}
+function start(d){
+    if (!d || !Array.isArray(d.seasons) || !d.seasons.length) throw new Error('empty');
+    data = cleanData(d);
+    const cur = data.current >= 0 && data.current < data.seasons.length ? data.current : data.seasons.length - 1;
+    $('#seasonSel').innerHTML = d.seasons.map((s, i) => `<option value="${i}" ${i===cur?'selected':''}>${esc(s.name)}</option>`).join('');
+    $('#seasonField').hidden = d.seasons.length < 2;
+    const t = new Date(d.updated);
+    $('#sub').textContent = `${d.seasons[cur].name}・資料更新：${isNaN(t) ? '' : (t.getMonth()+1)+'/'+t.getDate()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}`;
+    renderNames();
+}
+const noData = () => { $('#sub').textContent = '目前沒有資料'; $('#out').innerHTML = '<div class="empty">團長還沒放上這一季的費用資料</div>'; };
+fetch('data.json?t=' + Date.now(), {cache: 'no-store'})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(async d => {
+    if (d && d.enc) {
+      if (!(window.crypto && crypto.subtle)) { $('#sub').textContent = '這個瀏覽器打不開加密資料'; $('#out').innerHTML = '<div class="empty">請用 Chrome 或 Safari 開這個網址</div>'; return; }
+      const plain = await tryStoredKey(d);
+      if (plain) start(plain); else showLock(d);
+    } else start(d);
+  })
+  .catch(noData);
+</script>
+</body>
+</html>
