@@ -27,6 +27,10 @@
   .amt{text-align:right} .amt small{display:block;color:var(--muted);font-size:12px} .amt b{font-size:30px;color:var(--x)}
   dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:15px}
   dt{color:var(--muted)} dd{margin:0}
+  dl.main{font-size:16px} dl.main dt{color:var(--navy-2)} dl.main dd{font-weight:700;color:var(--navy)}
+  .minor{margin-top:14px;padding:10px 12px 12px;background:#F3F1EB;border-top:1px dashed #CFC8B6;border-radius:10px}
+  .minor-h{font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.05em}
+  .minor dl{font-size:14px;gap:6px 14px} .minor dt,.minor dd{color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
   .chip{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line)}
   .chip.V{background:var(--v-bg);color:var(--v);border-color:#bfe0cf} .chip.X{background:var(--x-bg);color:var(--x);border-color:#ecc7cc}
@@ -72,7 +76,7 @@
   <details class="fold" id="ruleBox" hidden><summary>計算說明</summary><p class="note" id="rule"></p></details>
 </main>
 <script>
-const QUERY_VERSION = '1.9.0';
+const QUERY_VERSION = '1.10.0';
 const $ = s => document.querySelector(s);
 let data = null;
 const KIND_KEY = {'續打':'stay','新加入':'join','退季打':'left'};
@@ -97,6 +101,14 @@ function season(){ return data.seasons[+$('#seasonSel').value] || data.seasons[0
 function list(){ const s = season(); return s.people.concat((s.leavers || []).map(l => ({...l, type: 'left'}))); }
 function kindOf(p){ return p.carry ? (p.carry.status || ({'續留':'續打','新加入':'新加入','退出':'退季打'})[p.carry.kind] || '') : ''; }
 function thanks(s, p){ const k = KIND_KEY[kindOf(p)]; const t = k && s.thanks ? s.thanks[k] : ''; return t ? `<div class="thanks">${esc(t.split('{name}').join(p.name)).replace(/\n/g,'<br>')}</div>` : ''; }
+/* 個人明細分兩區：主要資訊在上，次要資訊放下方灰字區 */
+const MAIN_ROWS = ['身分','本季收費','收費方式','季費'];
+function detailHtml(rows){
+  const dl = rs => rs.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  const main = MAIN_ROWS.map(k => rows.find(r => r[0] === k)).filter(Boolean);
+  const minor = rows.filter(r => !MAIN_ROWS.includes(r[0]));
+  return `<dl class="main">${dl(main)}</dl>` + (minor.length ? `<div class="minor"><div class="minor-h">其他明細</div><dl>${dl(minor)}</dl></div>` : '');
+}
 function renderNames(){
   const s = season(); const all = list();
   const keep = localStorage.getItem('seasonFeeQuery.name') || '';
@@ -112,7 +124,7 @@ function render(){
   localStorage.setItem('seasonFeeQuery.name', p.name);
   if (p.type === 'left') {
     $('#out').innerHTML = `<div class="me"><div class="big"><h2>${esc(p.name)}</h2><div class="amt"><small>本季應退</small><b>${money(-p.carry.net)}</b> 元</div></div>
-      <dl><dt>身分</dt><dd>退季打</dd><dt>本季收費</dt><dd>不收季費，退 ${esc(p.carry.prevSeason)} 退款 ${money(p.carry.prevRefund)} 元</dd></dl>${thanks(s, p)}</div>`;
+      ${detailHtml([['身分','退季打'], ['本季收費', `不收季費，退 ${esc(p.carry.prevSeason)} 退款 ${money(p.carry.prevRefund)} 元`]])}${thanks(s, p)}</div>`;
     return;
   }
   const pp = p.type === 'pp';
@@ -133,7 +145,7 @@ function render(){
     return mk === 'V' ? `<span class="chip V">${esc(g.date)} 出席${ac}</span>` : `<span class="chip X">${esc(g.date)} ${mk ? '請假' : '空白'}</span>`;
   }).join('');
   $('#out').innerHTML = `<div class="me"><div class="big"><h2>${esc(p.name)}</h2><div class="amt">${p.carry ? `<small>本季${p.carry.net >= 0 ? '應繳' : '應退'}</small><b>${money(Math.abs(p.carry.net))}</b> 元` : `<small>${pp ? '計次+冷氣' : '季末退款'}</small><b>${money(p.refund)}</b> 元`}</div></div>
-    <dl>${rows.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${thanks(s, p)}<details class="fold"><summary>出席日期（${s.games.length} 場）</summary><div class="chips">${chips}</div></details></div>`;
+    ${detailHtml(rows)}${thanks(s, p)}<details class="fold"><summary>出席日期（${s.games.length} 場）</summary><div class="chips">${chips}</div></details></div>`;
 }
 $('#seasonSel').onchange = renderNames;
 $('#nameSel').onchange = render;
