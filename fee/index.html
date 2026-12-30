@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2A44">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>季打收退費小幫手</title>
+<style>
+  :root{
+    --navy:#1F2A44; --navy-2:#2E3B5C; --gold:#C9A227; --gold-soft:#F3E7C2;
+    --ivory:#FAF7F0; --card:#FFFFFF; --line:#E6E0D2; --text:#1F2433; --muted:#6B6F7B;
+    --v:#2F7D5B; --v-bg:#E3F2EA; --x:#9A3B45; --x-bg:#F6E3E5; --blank:#F1EEE6;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ivory);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    -webkit-text-size-adjust:100%}
+  header{background:var(--navy);color:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:20;
+    border-bottom:3px solid var(--gold)}
+  .brand{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .brand h1{font-size:18px;margin:0;letter-spacing:.5px}
+  .brand h1 span{color:var(--gold)}
+  .season-row{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .season-row select{flex:1;min-width:0}
+  select,input,button{font:inherit}
+  select,input[type=text],input[type=number],input[type=date],input[type=password]{
+    border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--text);width:100%}
+  header select{background:var(--navy-2);color:#fff;border-color:#45527a}
+  .btn{border:1px solid var(--gold);background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;
+    cursor:pointer;white-space:nowrap;font-weight:600}
+  .btn.primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .btn.ghost{background:transparent;color:#fff;border-color:#6d7aa3}
+  .btn.danger{border-color:var(--x);color:var(--x)}
+  .btn.small{padding:5px 10px;font-size:13px}
+  nav{display:flex;gap:6px;margin-top:10px}
+  nav button{flex:1;background:transparent;border:0;color:#c9cfe0;padding:8px 0;border-radius:10px;font-weight:600;cursor:pointer}
+  nav button.on{background:var(--gold);color:var(--navy)}
+  main{padding:14px 12px 80px;max-width:1100px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.f{display:block;font-size:13px;color:var(--muted)}
+  label.f > input, label.f > select{margin-top:4px}
+  .hidden{display:none !important}
+  /* attendance grid */
+  .att-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;max-height:70vh}
+  table{border-collapse:separate;border-spacing:0;width:100%}
+  .att th,.att td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:0;font-size:14px}
+  .att thead th{position:sticky;top:0;background:var(--navy);color:#fff;z-index:3;font-weight:600;padding:6px 4px;min-width:52px;cursor:pointer}
+  .att thead th .ac{display:block;font-size:11px;color:var(--gold);min-height:14px}
+  .att thead th.cancel{background:#6b6f7b}
+  .att th.name, .att td.name{position:sticky;left:0;background:#fff;z-index:2;text-align:left;padding:6px 10px;min-width:96px;white-space:nowrap}
+  .att thead th.name{z-index:4;background:var(--navy);cursor:default}
+  .att tr.grp td{background:var(--gold-soft);color:var(--navy);font-weight:700;text-align:left;padding:5px 10px;position:sticky;left:0}
+  .att td.cell{width:52px;height:40px;cursor:pointer;user-select:none;font-weight:700}
+  .att td.cell.V{background:var(--v-bg);color:var(--v)}
+  .att td.cell.X{background:var(--x-bg);color:var(--x)}
+  .att td.cell.off{background:repeating-linear-gradient(45deg,#eee,#eee 4px,#f7f7f7 4px,#f7f7f7 8px);color:#999;cursor:not-allowed}
+  .att td.sum{font-weight:700;color:var(--navy);min-width:48px;background:#FBF8EF}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:4px;vertical-align:1px}
+  .tag.pp{border-color:var(--gold);color:#8a6d12}
+  /* results */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .stat{background:var(--navy);color:#fff;border-radius:var(--radius);padding:12px}
+  .stat b{display:block;font-size:22px;color:var(--gold);margin-top:4px}
+  .stat small{color:#c9cfe0;font-size:12px}
+  .res th,.res td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;font-size:14px;white-space:nowrap}
+  .res th{color:var(--muted);font-weight:600;font-size:12px;position:sticky;top:0;background:#fff}
+  .res td:first-child,.res th:first-child{text-align:left}
+  .res td.refund{color:var(--x);font-weight:700}
+  .res tr.total td{font-weight:700;border-top:2px solid var(--navy)}
+  .warn{background:#FFF6DB;border:1px solid #EBCB6B;color:#6b5310;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;line-height:1.6}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .mlist .m{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .mlist .m input[type=text]{flex:1;min-width:0}
+  .mlist .m select{width:auto}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 10px;cursor:pointer;font-size:13px}
+  .seg button.on{background:var(--navy);color:#fff}
+  textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
+  /* popover */
+  .mask{position:fixed;inset:0;background:rgba(20,26,40,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:4px solid var(--gold)}
+  .sheet h3{margin:0 0 12px;color:var(--navy)}
+  .sheet .opt{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .sheet .opt button{text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
+  .sheet .opt button.on{border-color:var(--gold);background:var(--gold-soft);font-weight:700}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;z-index:60;font-size:14px;border:1px solid var(--gold)}
+  .pick{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .pick label{white-space:nowrap;font-weight:700;color:var(--navy)}
+  .me{background:var(--card);border:2px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .me .big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+  .me .big h3{margin:0;font-size:20px;color:var(--navy)}
+  .me .big .amt{text-align:right}
+  .me .big .amt small{display:block;color:var(--muted);font-size:12px}
+  .me .big .amt b{font-size:28px;color:var(--x)}
+  .me dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+  .me dt{color:var(--muted)} .me dd{margin:0}
+  .grid1{display:grid;gap:10px}
+  textarea.thx{min-height:72px;margin-top:4px;color:var(--text)}
+  .thanks{background:var(--gold-soft);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.7;color:var(--navy)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line)}
+  .chip.V{background:var(--v-bg);color:var(--v);border-color:#bfe0cf} .chip.X{background:var(--x-bg);color:var(--x);border-color:#ecc7cc}
+  .chip.C{background:#eee;color:#666} .chip.P{background:#fff;color:#aaa;border-style:dashed}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2{grid-template-columns:1fr}
+    .brand h1{font-size:16px}
+    .res th,.res td{padding:7px 6px;font-size:13px}
+    .card{padding:12px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>🏐 季打<span>收退費</span>小幫手</h1>
+    <button class="btn ghost small" id="btnNewSeason">＋ 新的一季</button>
+  </div>
+  <div class="season-row">
+    <select id="seasonSel" aria-label="選擇季別"></select>
+  </div>
+  <nav>
+    <button data-tab="att" class="on">出席</button>
+    <button data-tab="res">結算</button>
+    <button data-tab="set">設定</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 出席 -->
+  <section id="tab-att">
+    <div class="card">
+      <h2>出席紀錄 <span class="row"><button class="btn small" id="btnAddGame">＋ 加一場</button></span></h2>
+      <p class="hint">點格子切換：空白 → V（出席）→ X（請假）。點上方日期可設定冷氣或停打。整場都空白代表還沒打，不會算進退款。</p>
+    </div>
+    <div class="att-wrap"><table class="att" id="attTable"></table></div>
+  </section>
+
+  <!-- 結算 -->
+  <section id="tab-res" class="hidden">
+    <div class="pick"><label for="whoSel">看誰的費用</label><select id="whoSel"></select></div>
+    <div id="meBox"></div>
+    <div id="diffBox"></div>
+    <div id="warnBox"></div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <h2>每人結算 <span class="row"><button class="btn small" id="btnCSV">下載 CSV</button></span></h2>
+      <div style="overflow:auto"><table class="res" id="resTable"></table></div>
+      <p class="hint" id="formulaHint"></p>
+    </div>
+    <div class="card">
+      <h2>LINE 訊息 <button class="btn small primary" id="btnCopy">複製</button></h2>
+      <div class="row" style="margin-bottom:8px">
+        <span class="seg" id="msgMode">
+          <button data-m="refund" class="on">季末退款</button>
+          <button data-m="next">下季應繳</button>
+          <button data-m="carry">本季收費</button>
+        </span>
+      </div>
+      <textarea id="lineMsg" readonly></textarea>
+    </div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="tab-set" class="hidden">
+    <div class="card">
+      <h2>這一季</h2>
+      <div class="grid2">
+        <label class="f">季別名稱<input type="text" id="sName"></label>
+        <label class="f">每場費用（含冷氣）<input type="number" id="sFee" min="0" step="1"></label>
+        <label class="f">沒開冷氣每場退<input type="number" id="sAc" min="0" step="0.5"></label>
+        <label class="f">下一季季費（選填，算下季應繳用）<input type="number" id="sNext" min="0" step="1" placeholder="例如 3575"></label>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="sRound"> 退款進位到整數（例如 20.5 退 21）</label>
+      <p class="hint" id="feeHint"></p>
+    </div>
+
+    <div class="card">
+      <h2>感謝語 <button class="btn small" id="btnThanksReset">還原預設</button></h2>
+      <div class="grid1">
+        <label class="f">續打<textarea class="thx" data-k="stay" rows="3"></textarea></label>
+        <label class="f">新加入<textarea class="thx" data-k="join" rows="3"></textarea></label>
+        <label class="f">退季打<textarea class="thx" data-k="left" rows="3"></textarea></label>
+      </div>
+      <p class="hint">每一季共用。會依名單比對（續打、新加入、退季打）顯示在個人明細、個人 LINE 訊息和球友查詢頁。寫 {name} 會換成球友的名字，留空就不顯示。</p>
+    </div>
+
+    <div class="card">
+      <h2>場次</h2>
+      <div class="grid2">
+        <label class="f">第一場日期<input type="date" id="gStart"></label>
+        <label class="f">場數（每週一場）<input type="number" id="gCount" min="1" max="30" value="13"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btnGenGames">重新產生場次</button>
+        <span class="hint" style="margin:0">會保留同一天的出席紀錄。</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>球友名單 <span class="row"><button class="btn small" id="btnAddM">＋ 新增</button></span></h2>
+      <div class="mlist" id="mList"></div>
+      <p class="hint">季打：先收整季、季末退請假和沒冷氣的錢。計次：每場打了才付。</p>
+    </div>
+
+    <div class="card">
+      <h2>匯入與備份</h2>
+      <div class="row">
+        <label class="btn" for="fileXlsx">匯入 Excel 出席表</label>
+        <input type="file" id="fileXlsx" accept=".xlsx,.xls" class="hidden">
+        <button class="btn" id="btnExport">下載備份</button>
+        <label class="btn" for="fileJson">還原備份</label>
+        <input type="file" id="fileJson" accept=".json" class="hidden">
+      </div>
+      <div id="importPick" class="hidden" style="margin-top:10px">
+        <label class="f">選擇分頁<select id="sheetSel"></select></label>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="btnDoImport">匯入這一頁</button></div>
+      </div>
+      <p class="hint">資料只存在這台裝置的瀏覽器裡，不會上傳。換手機前請先下載備份。</p>
+    </div>
+
+    <div class="card">
+      <h2>球友查詢資料</h2>
+      <div class="grid2">
+        <label class="f">查詢密碼<input type="password" id="pw1" autocomplete="new-password" placeholder="至少 8 個字"></label>
+        <label class="f">再輸入一次<input type="password" id="pw2" autocomplete="new-password"></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="btnPublish">加密並匯出 data.json</button></div>
+      <p class="hint">data.json 會用這組密碼加密，放到查詢頁（query.html）同一個資料夾。球友要輸入密碼才看得到，沒有密碼的人拿到檔案也打不開。密碼不會存在這裡，每次匯出都要再輸入；建議用 8 個字以上、混合英文和數字，只在 LINE 群組公告，每季可以換。</p>
+    </div>
+
+    <div class="card">
+      <h2>刪除這一季</h2>
+      <button class="btn danger" id="btnDelSeason">刪除這一季</button>
+    </div>
+  </section>
+  <footer id="ver"></footer>
+</main>
+
+<script>
+/* 季打收退費小幫手 */
+const APP_VERSION = '1.9.0';
+const APP_DATE = '2026-12-30';
+const STORE_KEY = 'seasonFee.v1';
+const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const XLSX_SRI = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; // 檔案被換掉就不會執行
+
+/* ---------- 計算（純函式，方便測試） ---------- */
+function normMark(v){
+  if (v === null || v === undefined) return '';
+  const s = String(v).trim().toUpperCase().replace(/Ｖ/g,'V').replace(/Ｘ/g,'X').replace(/[Ⅴⅴ✓✔○]/g,'V').replace(/[×✗✘]/g,'X');
+  if (s.startsWith('V')) return 'V';
+  if (s.startsWith('X')) return 'X';
+  return '';
+}
+function r1(x){ return Math.round(x*10)/10; }
+function gamePlayed(season, gi){
+  const g = season.games[gi];
+  if (!g) return false;
+  if (g.cancel) return true;
+  return season.members.some(m => m.att && m.att[g.id]);
+}
+function calcMember(season, m){
+  const fee = Number(season.fee)||0, ac = Number(season.acRefund)||0;
+  const o = {attended:0, absent:0, blank:0, cancelled:0, pending:0, noAC:0};
+  season.games.forEach((g, gi) => {
+    if (!gamePlayed(season, gi)) { o.pending++; return; }
+    if (g.cancel) { o.cancelled++; return; }
+    const mk = (m.att||{})[g.id] || '';
+    if (mk === 'V') { o.attended++; o.noAC += Number(g.noAC)||0; }
+    else if (mk === 'X') o.absent++;
+    else o.blank++;
+  });
+  const n = season.games.length;
+  if (m.type === 'pp') {
+    o.seasonFee = 0;
+    o.refund = r1(o.noAC*ac);          // 計次：只退有到但沒冷氣的冷氣費
+    o.due = r1(o.attended*fee);
+  } else {
+    o.seasonFee = r1(n*fee);
+    o.refund = r1((o.absent + o.blank + o.cancelled)*fee + o.noAC*ac);
+    o.due = 0;
+  }
+  // 退款進位到整數（例如 20.5 → 21），設定裡可以關掉
+  if (season.roundUp !== false) o.refund = Math.ceil(o.refund - 1e-9);
+  o.noAC = r1(o.noAC);
+  o.charged = r1(o.attended*fee);
+  if (season.nextFee) o.next = r1(Number(season.nextFee) - o.refund);
+  return o;
+}
+function calcSeason(season){
+  const rows = season.members.map(m => ({m, c: calcMember(season, m)}));
+  const t = {seasonFee:0, refund:0, due:0, sp:0, pp:0, blank:0, next:0};
+  rows.forEach(({m,c}) => {
+    t.seasonFee += c.seasonFee; t.refund += c.refund; t.due += c.due; t.blank += c.blank;
+    if (m.type === 'pp') t.pp++; else { t.sp++; if (c.next !== undefined) t.next += c.next; }
+  });
+  Object.keys(t).forEach(k => t[k] = r1(t[k]));
+  return {rows, t};
+}
+
+/* ---------- Excel 匯入解析 ---------- */
+function parseDateCell(v){
+  if (v === null || v === undefined || v === '') return null;
+  if (v instanceof Date) return (v.getMonth()+1)+'/'+v.getDate();
+  const s = String(v).trim();
+  const m = s.match(/^(\d{1,2})\s*[\/月.]\s*(\d{1,2})日?$/);
+  if (m) return (+m[1])+'/'+(+m[2]);
+  return null;
+}
+/* aoa: 二維陣列（第一列 = 試算表第 1 列） */
+function parseAttendanceSheet(aoa, sheetName){
+  const out = {name: sheetName || '匯入的季', games: [], members: []};
+  const width = Math.max(0, ...aoa.map(r => (r||[]).length));
+  // 找日期標題列
+  const headerRows = [];
+  aoa.forEach((row, ri) => {
+    const cols = [];
+    (row||[]).forEach((v, ci) => { const d = parseDateCell(v); if (d) cols.push({ci, d}); });
+    if (cols.length >= 4) headerRows.push({ri, cols});
+  });
+  if (!headerRows.length) throw new Error('找不到日期那一列（例如 10/5、10/12…）');
+  const first = headerRows[0];
+  const dateCols = first.cols;
+  // 「季打費已收」那一欄（用來找計次的人）
+  let feeCol = -1;
+  headerRows.forEach(h => (aoa[h.ri]||[]).forEach((v, ci) => { if (feeCol < 0 && /季打費/.test(String(v||''))) feeCol = ci; }));
+  dateCols.forEach((c, i) => out.games.push({id:'g'+i, date:c.d, noAC:0, cancel:false, col:c.ci}));
+  const minDateCol = dateCols[0].ci;
+  // 冷氣註記：日期列上方的格子
+  for (let ri = 0; ri < first.ri; ri++) {
+    (aoa[ri]||[]).forEach((v, ci) => {
+      const s = String(v||'');
+      const g = out.games.find(x => x.col === ci);
+      if (!g) return;
+      if (/開\s*1\s*台|開一台/.test(s)) g.noAC = 0.5;
+      else if (/沒開|未開|無冷氣|沒冷氣/.test(s)) g.noAC = 1;
+    });
+  }
+  // 名字欄：日期欄左邊、最常出現文字的那一欄
+  function nameColFor(startRow, endRow){
+    const score = {};
+    for (let ri = startRow; ri < endRow; ri++) {
+      const row = aoa[ri]||[];
+      for (let ci = 0; ci < minDateCol; ci++) {
+        const v = row[ci];
+        if (v !== null && v !== undefined && typeof v === 'string' && v.trim() && !/^\d+$/.test(v.trim()) && !parseDateCell(v)) score[ci] = (score[ci]||0)+1;
+      }
+    }
+    let best = -1, bs = -1;
+    Object.keys(score).forEach(k => { if (score[k] > bs) { bs = score[k]; best = +k; } });
+    return best;
+  }
+  headerRows.forEach((h, hi) => {
+    const end = hi+1 < headerRows.length ? headerRows[hi+1].ri : aoa.length;
+    const nc = nameColFor(h.ri+1, end);
+    if (nc < 0) return;
+    // 區塊名稱（男生 / 女生）：標題列或上一列的名字欄
+    // 合併儲存格的文字會在最左上那格，所以看日期左邊的每一格（本列和上一列）
+    const label = [aoa[h.ri], aoa[h.ri-1]].map(r => (r||[]).slice(0, minDateCol).map(v => String(v||'')).join(' ')).join(' ');
+    const group = /女/.test(label) ? '女' : (/男/.test(label) ? '男' : '');
+    for (let ri = h.ri+1; ri < end; ri++) {
+      const row = aoa[ri]||[];
+      const name = String(row[nc]===undefined||row[nc]===null?'':row[nc]).trim();
+      if (!name) continue;
+      if (/出席|總人數|人數|缺額|臨打|合計|總計/.test(name)) break;
+      if (/^\d+$/.test(name)) continue;
+      const att = {};
+      let marks = 0;
+      out.games.forEach(g => { const mk = normMark(row[g.col]); if (mk) { att[g.id] = mk; marks++; } });
+      const rest = feeCol >= 0 ? [String(row[feeCol]||'')] : row.slice(out.games[out.games.length-1].col+1).map(v => String(v||''));
+      const pp = rest.some(s => /計次/.test(s));
+      out.members.push({id:'m'+out.members.length, name, group, type: pp ? 'pp' : 'sp', att});
+    }
+  });
+  out.games.forEach(g => delete g.col);
+  if (!out.members.length) throw new Error('找不到球友名單');
+  return out;
+}
+
+/* ---------- 名單比對 ---------- */
+function normName(n){ return String(n||'').replace(/[()（）\[\]【】\s.,，。、!！?？~～]/g,'').toLowerCase(); }
+function oneCharApart(a, b){
+  if (a.length !== b.length || a.length < 2) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
+  return d === 1;
+}
+function rosterDiff(prev, cur){
+  const P = prev.members.map(m => ({m, k: normName(m.name)}));
+  const C = cur.members.map(m => ({m, k: normName(m.name)}));
+  const pk = new Map(P.map(x => [x.k, x.m])), ck = new Map(C.map(x => [x.k, x.m]));
+  let left = P.filter(x => !ck.has(x.k)).map(x => x.m);
+  let joined = C.filter(x => !pk.has(x.k)).map(x => x.m);
+  const similar = [], unlinked = [];
+  const off = new Set(cur.unlink || []);
+  left.slice().forEach(l => {
+    const j = joined.find(j => oneCharApart(normName(l.name), normName(j.name)));
+    if (!j) return;
+    if (off.has(j.name)) { unlinked.push([l, j]); return; }
+    similar.push([l, j]); left = left.filter(x => x !== l); joined = joined.filter(x => x !== j);
+  });
+  const pairs = new Map();
+  C.forEach(x => { const o = pk.get(x.k); if (o) pairs.set(x.m.id, o); });
+  similar.forEach(([l, j]) => pairs.set(j.id, l));
+  const typeChanged = [], renamed = [];
+  C.forEach(x => { const o = pk.get(x.k); if (!o) return;
+    if ((o.type === 'pp') !== (x.m.type === 'pp')) typeChanged.push([o, x.m]);
+    if (o.name !== x.m.name) renamed.push([o, x.m]); });
+  return {left, joined, similar, unlinked, typeChanged, renamed, pairs, stay: C.filter(x => pk.has(x.k)).length};
+}
+/* 新一季收費：本季季費 − 上季退款；退出的人只退款；新加入只收費；計次不收季費、退上季冷氣費 */
+function carryOver(prev, cur){
+  const d = rosterDiff(prev, cur);
+  const pc = new Map(calcSeason(prev).rows.map(r => [r.m.id, r.c]));
+  const fee = r1(cur.games.length * (Number(cur.fee)||0));
+  const rows = cur.members.map(m => {
+    const pm = d.pairs.get(m.id); const prevRefund = pm ? pc.get(pm.id).refund : 0;
+    const pp = m.type === 'pp';
+    const seasonFee = pp ? 0 : fee;
+    return {name: m.name, id: m.id, prevName: pm ? pm.name : '', kind: pp ? '計次' : (pm ? '續留' : '新加入'), status: pm ? '續打' : '新加入',
+      prevRefund, seasonFee, net: r1(seasonFee - prevRefund)};
+  });
+  d.left.forEach(pm => { const c = pc.get(pm.id); rows.push({name: pm.name, id: '', prevName: pm.name, kind: '退出', status: '退季打', prevRefund: c.refund, seasonFee: 0, net: r1(-c.refund)}); });
+  const t = {due: 0, back: 0};
+  rows.forEach(r => { if (r.net > 0) t.due += r.net; else t.back += -r.net; });
+  t.due = r1(t.due); t.back = r1(t.back);
+  return {rows, t, fee, prev, d};
+}
+/* 感謝語：依身分（續打／新加入／退季打／計次）切換，{name} 換成名字 */
+const THANKS_DEFAULT = {
+  stay: '{name}，感謝這一季有你的陪伴，跟你打球的氣氛真的很棒！希望能和你在新的一季繼續並肩作戰、開心打球、保持健康、持續進步。新的一季也請多多指教喔 🏐',
+  join: '{name}，歡迎加入週一板城季打！很開心多了你這位新夥伴，有任何問題隨時找我，一起開心打球喔 🏐',
+  left: '{name}，謝謝你一直以來的陪伴！希望你在這一季打得開心，下一季雖然先休息，但週一板城永遠歡迎你，想打球隨時回來找我喔 🏐'
+};
+/* 身分只看名單比對：上一季有、這一季也有＝續打；這一季才有＝新加入；這一季沒有＝退季打（計次不是身分） */
+const KIND_KEY = {'續打':'stay','新加入':'join','退季打':'left'};
+function thanksTexts(){ const t = state.thanks || {}; const o = {}; Object.keys(THANKS_DEFAULT).forEach(k => o[k] = t[k] === undefined ? THANKS_DEFAULT[k] : t[k]); return o; }
+function thanksFor(s, kind, name){ const k = KIND_KEY[kind]; const t = k ? thanksTexts(s)[k] : ''; return t ? t.split('{name}').join(name) : ''; }
+function thanksHtml(t){ return t ? `<div class="thanks">${esc(t).replace(/\n/g,'<br>')}</div>` : ''; }
+function carryFor(s){
+  const idx = state.seasons.findIndex(x => x.id === s.id);
+  const others = state.seasons.filter(x => x.id !== s.id && x.members.length);
+  if (!others.length || !s.members.length) return null;
+  const before = state.seasons.slice(0, idx).reverse().find(x => x.members.length);
+  const id = (cmpId && others.some(x => x.id === cmpId)) ? cmpId : (before ? before.id : '');
+  const prev = state.seasons.find(x => x.id === id);
+  return prev ? carryOver(prev, s) : null;
+}
+
+/* ---------- 狀態 ---------- */
+let state = load();
+let curTab = 'att';
+let msgMode = 'refund';
+let pendingWorkbook = null;
+let whoId = '';
+let cmpId = '';
+
+function uid(p){ return p + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-3); }
+/* 匯入備份時只留認得的欄位，數字轉成數字，出席只接受 V / X / 空白 */
+function cleanState(d){
+  if (!d || !Array.isArray(d.seasons) || !d.seasons.length) return null;
+  const str = v => (v === undefined || v === null) ? '' : String(v).slice(0, 200);
+  const num = (v, dft) => (v === '' || v === undefined || v === null || isNaN(Number(v))) ? dft : Number(v);
+  const seasons = d.seasons.map(x => {
+    const games = (Array.isArray(x.games) ? x.games : []).map(g => ({id: str(g.id) || uid('g'), date: str(g.date), iso: str(g.iso), noAC: [0, 0.5, 1].includes(Number(g.noAC)) ? Number(g.noAC) : 0, cancel: !!g.cancel}));
+    const ids = new Set(games.map(g => g.id));
+    const members = (Array.isArray(x.members) ? x.members : []).map(m => {
+      const att = {}; Object.keys(m.att || {}).forEach(k => { const v = m.att[k]; if (ids.has(k) && (v === 'V' || v === 'X')) att[k] = v; });
+      return {id: str(m.id) || uid('m'), name: str(m.name) || '未命名', group: ['男','女'].includes(m.group) ? m.group : '', type: m.type === 'pp' ? 'pp' : 'sp', att};
+    });
+    const o = {id: str(x.id) || uid('s'), name: str(x.name) || '未命名', fee: num(x.fee, 275), acRefund: num(x.acRefund, 41), nextFee: num(x.nextFee, ''), start: str(x.start), games, members};
+    if (x.roundUp === false) o.roundUp = false;
+    if (Array.isArray(x.unlink)) o.unlink = x.unlink.map(str);
+    return o;
+  });
+  const out = {current: seasons.some(x => x.id === d.current) ? d.current : seasons[0].id, seasons};
+  if (d.thanks && typeof d.thanks === 'object') { out.thanks = {}; ['stay','join','left'].forEach(k => { if (d.thanks[k] !== undefined) out.thanks[k] = String(d.thanks[k]).slice(0, 500); }); }
+  return out;
+}
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && s.seasons && s.seasons.length) return s; } catch(e){}
+  const s = newSeason('新的一季');
+  return {current: s.id, seasons: [s]};
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function season(){ return state.seasons.find(s => s.id === state.current) || state.seasons[0]; }
+function nextMonday(){
+  const d = new Date(); const add = (8 - d.getDay()) % 7 || 7; d.setDate(d.getDate()+add); return d;
+}
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function genGames(startStr, count){
+  const out = []; const d = new Date(startStr+'T00:00:00');
+  for (let i=0;i<count;i++){ out.push({id:uid('g'), date:(d.getMonth()+1)+'/'+d.getDate(), iso: ymd(d), noAC:0, cancel:false}); d.setDate(d.getDate()+7); }
+  return out;
+}
+function newSeason(name, from){
+  const start = ymd(nextMonday());
+  return {
+    id: uid('s'), name, fee: from ? from.fee : 275, acRefund: from ? from.acRefund : 41, nextFee: '',
+    start, games: genGames(start, 13),
+    members: from ? from.members.map(m => ({id:uid('m'), name:m.name, group:m.group, type:m.type, att:{}})) : []
+  };
+}
+
+/* ---------- 畫面 ---------- */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(x){ return (Math.round(x*10)/10).toLocaleString('zh-TW', {maximumFractionDigits:1}); }
+function toast(t){ const el = document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(), 1800); }
+function acLabel(g){ return g.cancel ? '停打' : (g.noAC === 1 ? '沒冷氣' : (g.noAC === 0.5 ? '開1台' : '')); }
+
+function render(){
+  const s = season();
+  $('#seasonSel').innerHTML = state.seasons.map(x => `<option value="${esc(x.id)}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === curTab));
+  ['att','res','set'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== curTab));
+  if (curTab === 'att') renderAtt(s);
+  if (curTab === 'res') renderRes(s);
+  if (curTab === 'set') renderSet(s);
+  $('#ver').textContent = `v${APP_VERSION}（${APP_DATE}）`;
+}
+
+function groups(s){
+  const order = ['男','女',''];
+  const gs = order.map(g => ({g, ms: s.members.filter(m => (m.group||'') === g)})).filter(x => x.ms.length);
+  return gs;
+}
+
+function renderAtt(s){
+  const played = s.games.map((g, gi) => gamePlayed(s, gi));
+  let h = '<thead><tr><th class="name">球友</th>';
+  s.games.forEach((g, gi) => { h += `<th data-g="${gi}" class="${g.cancel?'cancel':''}">${esc(g.date)}<span class="ac">${acLabel(g)}</span></th>`; });
+  h += '<th>出席</th><th>請假</th></tr></thead><tbody>';
+  groups(s).forEach(({g, ms}) => {
+    h += `<tr class="grp"><td colspan="${s.games.length+3}">${g ? g+'生' : '其他'}</td></tr>`;
+    ms.forEach(m => {
+      const c = calcMember(s, m);
+      h += `<tr><td class="name">${esc(m.name)}${m.type==='pp'?'<span class="tag pp">計次</span>':''}</td>`;
+      s.games.forEach((gm, gi) => {
+        const mk = (m.att||{})[gm.id] || '';
+        h += gm.cancel ? '<td class="cell off">停</td>' : `<td class="cell ${esc(mk)}" data-m="${esc(m.id)}" data-g="${esc(gm.id)}">${esc(mk)}</td>`;
+      });
+      h += `<td class="sum">${Number(c.attended)}</td><td class="sum">${Number(c.absent + c.blank + c.cancelled)}</td></tr>`;
+    });
+  });
+  if (!s.members.length) h += `<tr><td colspan="${s.games.length+3}" style="padding:18px;color:#6B6F7B">還沒有球友，到「設定」新增名單或匯入 Excel。</td></tr>`;
+  h += '<tr class="grp"><td colspan="'+(s.games.length+3)+'">每場出席人數</td></tr><tr><td class="name">季打出席</td>';
+  s.games.forEach((g, gi) => {
+    const n = s.members.filter(m => m.type!=='pp' && (m.att||{})[g.id]==='V').length;
+    h += `<td class="sum">${g.cancel ? '–' : (played[gi] ? n : '')}</td>`;
+  });
+  h += '<td></td><td></td></tr></tbody>';
+  $('#attTable').innerHTML = h;
+}
+
+function personCard(s, m, c){
+  const pp = m.type === 'pp';
+  const chips = s.games.map((g, gi) => {
+    if (!gamePlayed(s, gi)) return `<span class="chip P">${esc(g.date)} 未打</span>`;
+    if (g.cancel) return `<span class="chip C">${esc(g.date)} 停打</span>`;
+    const mk = (m.att||{})[g.id] || '';
+    const ac = mk === 'V' && g.noAC ? (g.noAC === 1 ? '・沒冷氣' : '・開1台') : '';
+    return mk === 'V' ? `<span class="chip V">${esc(g.date)} 出席${ac}</span>` : `<span class="chip X">${esc(g.date)} ${mk ? '請假' : '空白'}</span>`;
+  }).join('');
+  let rows = pp ? [
+      ['收費方式','計次'], ['出席', c.attended + ' 場 × ' + s.fee + ' = ' + money(c.due) + ' 元'],
+      ['沒冷氣', c.noAC ? c.noAC + ' 場 × ' + s.acRefund + ' = ' + money(c.noAC*s.acRefund) + ' 元' : '沒有']
+    ] : [
+      ['收費方式','季打'], ['季費', s.games.length + ' 場 × ' + s.fee + ' = ' + money(c.seasonFee) + ' 元'],
+      ['出席', c.attended + ' 場'], ['請假', (c.absent + c.blank + c.cancelled) + ' 場 × ' + s.fee + ' = ' + money((c.absent+c.blank+c.cancelled)*s.fee) + ' 元'],
+      ['沒冷氣', c.noAC ? c.noAC + ' 場 × ' + s.acRefund + ' = ' + money(c.noAC*s.acRefund) + ' 元' : '沒有']
+    ].concat(c.next !== undefined ? [['下季應繳', money(s.nextFee) + ' − ' + money(c.refund) + ' = ' + money(c.next) + ' 元']] : []);
+  const co = carryFor(s); const cr = co && co.rows.find(r => r.id === m.id);
+  if (cr) rows.unshift(['身分', cr.status]);
+  if (cr) rows.push(['本季收費', cr.kind === '計次' ? `計次，退上季冷氣費 ${money(cr.prevRefund)} 元` : `${money(cr.seasonFee)} − ${money(cr.prevRefund)}（${esc(co.prev.name)} 退款）= ${cr.net >= 0 ? '應繳 ' + money(cr.net) : '應退 ' + money(-cr.net)} 元`]);
+  return `<div class="me"><div class="big"><h3>${esc(m.name)}</h3><div class="amt">${cr ? `<small>本季${cr.net >= 0 ? '應繳' : '應退'}</small><b>${money(Math.abs(cr.net))}</b> 元` : `<small>${pp ? '計次+冷氣' : '季末退款'}</small><b>${money(c.refund)}</b> 元`}</div></div>
+    <dl>${rows.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>${cr ? thanksHtml(thanksFor(s, cr.status, m.name)) : ''}<div class="chips">${chips}</div></div>`;
+}
+function leftCard(s, r, prevName){
+  return `<div class="me"><div class="big"><h3>${esc(r.name)}</h3><div class="amt"><small>本季應退</small><b>${money(-r.net)}</b> 元</div></div>
+    <dl><dt>身分</dt><dd>退季打</dd><dt>本季收費</dt><dd>不收季費，退 ${esc(prevName)} 退款 ${money(r.prevRefund)} 元</dd></dl>${thanksHtml(thanksFor(s, '退季打', r.name))}</div>`;
+}
+function leftMessage(s, r, prevName){
+  const t = thanksFor(s, '退季打', r.name);
+  return `🏐 ${s.name} ${r.name} 的費用\n這季先休息，不收季費\n退 ${prevName} 退款 ${money(r.prevRefund)} 元` + (t ? `\n\n${t}` : '');
+}
+function renderRes(s){
+  const all = calcSeason(s);
+  const coL = carryFor(s); const leavers = coL ? coL.rows.filter(r => r.kind === '退出') : [];
+  if (whoId && !s.members.some(m => m.id === whoId) && !leavers.some(r => 'L:' + r.name === whoId)) whoId = '';
+  $('#whoSel').innerHTML = '<option value="">全部球友</option>' + s.members.map(m => `<option value="${esc(m.id)}" ${m.id===whoId?'selected':''}>${esc(m.name)}</option>`).join('')
+    + (leavers.length ? `<optgroup label="退季打">${leavers.map(r => `<option value="L:${esc(r.name)}" ${'L:'+r.name===whoId?'selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>` : '');
+  const leftMine = whoId.startsWith('L:') ? leavers.find(r => 'L:' + r.name === whoId) : null;
+  if (leftMine) {
+    $('#meBox').innerHTML = leftCard(s, leftMine, coL.prev.name);
+    $('#stats').classList.add('hidden'); $('#warnBox').innerHTML = ''; renderDiff(s, true);
+    $('#resTable').innerHTML = ''; $('#formulaHint').textContent = '';
+    $('#lineMsg').value = leftMessage(s, leftMine, coL.prev.name); $('#msgMode').classList.add('hidden');
+    return;
+  }
+  const mine = whoId ? all.rows.find(r => r.m.id === whoId) : null;
+  $('#meBox').innerHTML = mine ? personCard(s, mine.m, mine.c) : '';
+  $('#stats').classList.toggle('hidden', !!mine);
+  renderDiff(s, !!mine);
+  const rows = mine ? [mine] : all.rows;
+  const t = all.t;
+  const hasNext = !!s.nextFee;
+  const pending = s.games.filter((g, gi) => !gamePlayed(s, gi)).length;
+  let w = '';
+  if (pending) w += `<div>還有 ${pending} 場沒有紀錄，下面的退款只算到目前已打的場次。</div>`;
+  const blanks = all.rows.filter(r => r.c.blank).map(r => `${esc(r.m.name)}（${r.c.blank} 場）`);
+  if (blanks.length) w += `<div>這些人在已打的場次有空白，目前當作請假退費，請確認：${blanks.join('、')}</div>`;
+  $('#warnBox').innerHTML = (w && !mine) ? `<div class="warn">${w}</div>` : '';
+  $('#stats').innerHTML = [
+    ['季打人數', t.sp + ' 人'],
+    ['季費合計', '$' + money(t.seasonFee)],
+    ['季末應退', '$' + money(t.refund)],
+    [t.pp ? '計次應收' : '實收（季費−退款）', '$' + money(t.pp ? t.due : t.seasonFee - t.refund)]
+  ].map(([a,b]) => `<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  let h = `<thead><tr><th>球友</th><th>季末退款</th>${hasNext?'<th>下季應繳</th>':''}<th>出席</th><th>請假</th><th>沒冷氣</th><th>季費</th></tr></thead><tbody>`;
+  rows.forEach(({m,c}) => {
+    const pp = m.type === 'pp';
+    h += `<tr><td>${esc(m.name)}${pp?'<span class="tag pp">計次</span>':''}</td><td class="refund">${pp ? '計次+冷氣 ' + money(c.refund) : money(c.refund)}</td>${hasNext?`<td>${pp?'–':money(c.next)}</td>`:''}
+      <td>${c.attended}</td><td>${c.absent+c.blank+c.cancelled}${c.blank?' <span class="tag">含空白'+c.blank+'</span>':''}</td><td>${c.noAC||''}</td>
+      <td>${pp ? '計次 $'+money(c.due) : money(c.seasonFee)}</td></tr>`;
+  });
+  if (!mine) h += `<tr class="total"><td>合計</td><td class="refund">${money(t.refund)}</td>${hasNext?`<td>${money(t.next)}</td>`:''}<td></td><td></td><td></td><td>${money(t.seasonFee)}</td></tr>`;
+  h += '</tbody>';
+  $('#resTable').innerHTML = h;
+  $('#formulaHint').textContent = `季末退款 = 請假場數 × ${s.fee} ＋ 有到但沒冷氣的場數 × ${s.acRefund}（開 1 台算 0.5 場）${s.roundUp !== false ? '，退款進位到整數' : ''}。停打的場次每個人都退。計次的人只退有到但沒冷氣的冷氣費。`;
+  $('#lineMsg').value = mine ? personMessage(s, mine.m, mine.c) : lineMessage(s, all.rows, t);
+  document.querySelectorAll('#msgMode button').forEach(b => b.classList.toggle('on', b.dataset.m === msgMode));
+  $('#msgMode').classList.toggle('hidden', !!mine);
+}
+
+function personMessage(s, m, c){
+  const pp = m.type === 'pp';
+  let txt = `🏐 ${s.name} ${m.name} 的費用\n`;
+  if (pp) {
+    txt += `計次：出席 ${c.attended} 場 × ${s.fee} = ${money(c.due)} 元\n`;
+  } else {
+    txt += `季費 ${money(c.seasonFee)} 元（${s.games.length} 場）\n出席 ${c.attended} 場，請假 ${c.absent+c.blank+c.cancelled} 場\n`;
+  }
+  if (c.noAC) txt += `沒冷氣 ${c.noAC} 場 × ${s.acRefund}\n`;
+  txt += pp ? `計次+冷氣 退 ${money(c.refund)} 元` : `季末退款 ${money(c.refund)} 元`;
+  if (!pp && c.next !== undefined) txt += `\n下季應繳 ${money(c.next)} 元`;
+  const co = carryFor(s); const cr = co && co.rows.find(r => r.id === m.id);
+  if (cr) {
+    txt += cr.kind === '計次' ? `\n本季：計次，退 ${co.prev.name} 冷氣費 ${money(cr.prevRefund)} 元` : `\n本季收費 ${money(cr.seasonFee)} − ${money(cr.prevRefund)}（${co.prev.name} 退款）= ${cr.net >= 0 ? '應繳 ' + money(cr.net) : '應退 ' + money(-cr.net)} 元`;
+    const t = thanksFor(s, cr.status, m.name); if (t) txt += `\n\n${t}`;
+  }
+  return txt;
+}
+function renderDiff(s, hide){
+  const others = state.seasons.filter(x => x.id !== s.id && x.members.length);
+  if (hide || !others.length || !s.members.length) { $('#diffBox').innerHTML = ''; return; }
+  const idx = state.seasons.findIndex(x => x.id === s.id);
+  const before = state.seasons.slice(0, idx).reverse().find(x => x.members.length);
+  if (!cmpId || !others.some(x => x.id === cmpId)) cmpId = (before || others[others.length-1]).id;
+  const prev = state.seasons.find(x => x.id === cmpId);
+  const d = rosterDiff(prev, s);
+  const nm = arr => arr.length ? arr.map(m => esc(m.name) + (m.type==='pp' ? '<span class="tag pp">計次</span>' : '')).join('、') : '沒有';
+  const lines = [
+    ['退出', nm(d.left)], ['新加入', nm(d.joined)]
+  ];
+  const sim = d.similar.map(p => [p, true]).concat(d.unlinked.map(p => [p, false]));
+  if (sim.length) lines.push(['名字只差一個字', sim.map(([[a,b], on]) => `<label style="display:inline-flex;gap:4px;align-items:center;margin-right:10px"><input type="checkbox" class="linkChk" data-n="${esc(b.name)}" ${on?'checked':''}>${esc(a.name)} → ${esc(b.name)} 是同一人</label>`).join('')]);
+  if (d.renamed.length) lines.push(['寫法不同', d.renamed.map(([a,b]) => esc(a.name)+' → '+esc(b.name)).join('、')]);
+  if (d.typeChanged.length) lines.push(['身分改變', d.typeChanged.map(([a,b]) => esc(b.name)+'：'+(a.type==='pp'?'計次':'季打')+' → '+(b.type==='pp'?'計次':'季打')).join('、')]);
+  $('#diffBox').innerHTML = `<div class="card"><h2>名單變動 <span class="row" style="font-weight:400;font-size:13px">和 <select id="cmpSel" style="width:auto;padding:4px 8px">${others.map(x => `<option value="${esc(x.id)}" ${x.id===cmpId?'selected':''}>${esc(x.name)}</option>`).join('')}</select> 比</span></h2>
+    <div class="me" style="border-width:1px;padding:12px;margin:0"><dl>${lines.map(([a,b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+    <p class="hint">續留 ${d.stay} 人。名字只差標點或空白會當作同一人。</p></div>`;
+  const co = carryOver(prev, s);
+  const order = {'續打':0,'新加入':1,'退季打':2};
+  const rows = co.rows.slice().sort((a,b) => order[a.status]-order[b.status]);
+  const amt = r => r.net > 0 ? `<b>應繳 ${money(r.net)}</b>` : (r.net < 0 ? `<b style="color:var(--x)">應退 ${money(-r.net)}</b>` : '0');
+  $('#diffBox').innerHTML += `<div class="card" id="carryCard"><h2>${esc(s.name)} 收費（季費 − ${esc(prev.name)} 退款）</h2>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><small>本季季費</small><b>$${money(co.fee)}</b></div>
+    <div class="stat"><small>應收合計</small><b>$${money(co.t.due)}</b></div><div class="stat"><small>應退合計</small><b>$${money(co.t.back)}</b></div></div>
+    <div style="overflow:auto"><table class="res"><thead><tr><th>球友</th><th>應繳／應退</th><th>類別</th><th>${esc(prev.name)} 退款</th><th>本季季費</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.name)}${r.prevName && r.prevName !== r.name ? ' <span class="tag">原 '+esc(r.prevName)+'</span>' : ''}</td><td>${amt(r)}</td><td>${r.status}${r.kind === '計次' ? '<span class="tag pp">計次</span>' : ''}</td><td>${r.prevRefund ? money(r.prevRefund) : '–'}</td><td>${r.seasonFee ? money(r.seasonFee) : '–'}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="hint">續打：季費 − 上季退款。新加入：只收季費。退季打：只退上季退款。標「計次」的人不收季費，只退上季的冷氣費。</p></div>`;
+  $('#cmpSel').onchange = e => { cmpId = e.target.value; renderRes(season()); };
+  document.querySelectorAll('.linkChk').forEach(ch => ch.onchange = () => {
+    const se = season(); se.unlink = (se.unlink || []).filter(n => n !== ch.dataset.n);
+    if (!ch.checked) se.unlink.push(ch.dataset.n);
+    save(); renderRes(se);
+  });
+}
+function lineMessage(s, rows, t){
+  const sp = rows.filter(r => r.m.type !== 'pp');
+  const ppR = rows.filter(r => r.m.type === 'pp' && r.c.refund);
+  if (msgMode === 'carry') {
+    const co = carryFor(s);
+    if (!co) return '要先有上一季的資料，才能算本季收費。';
+    let txt = `🏐 ${s.name} 季費 ${money(co.fee)} 元（已扣 ${co.prev.name} 退款）\n`;
+    co.rows.forEach(r => { txt += `${r.name}：${r.net > 0 ? '應繳 ' + money(r.net) : (r.net < 0 ? '退 ' + money(-r.net) : '0')} 元${r.kind === '新加入' ? '（新加入）' : r.kind === '退出' ? '（退季打）' : r.kind === '計次' ? '（計次・冷氣）' : ''}\n`; });
+    return txt.trim();
+  }
+  if (msgMode === 'next') {
+    if (!s.nextFee) return '請先到「設定」填下一季季費。';
+    let txt = `🏐 ${s.name} 結算＋下季季費\n下季季費 ${money(s.nextFee)} 元，已扣掉本季退款：\n`;
+    sp.forEach(({m,c}) => { txt += `${m.name}：應繳 ${money(c.next)} 元（退 ${money(c.refund)}）\n`; });
+    return txt.trim();
+  }
+  let txt = `🏐 ${s.name} 季末退款\n每場 ${s.fee} 元，沒冷氣每場退 ${s.acRefund} 元\n`;
+  sp.forEach(({m,c}) => { txt += `${m.name}：退 ${money(c.refund)} 元（出席 ${c.attended} 場）\n`; });
+  ppR.forEach(({m,c}) => { txt += `${m.name}：計次+冷氣 退 ${money(c.refund)} 元\n`; });
+  txt += `合計退款 ${money(t.refund)} 元`;
+  return txt;
+}
+
+function renderSet(s){
+  $('#sRound').checked = s.roundUp !== false;
+  const tx = thanksTexts(s); document.querySelectorAll('.thx').forEach(el => el.value = tx[el.dataset.k]);
+  $('#sName').value = s.name; $('#sFee').value = s.fee; $('#sAc').value = s.acRefund; $('#sNext').value = s.nextFee || '';
+  $('#gStart').value = s.start || ''; $('#gCount').value = s.games.length;
+  $('#feeHint').textContent = `${s.games.length} 場 × ${s.fee} 元 = 季費 ${money(s.games.length * s.fee)} 元`;
+  $('#mList').innerHTML = s.members.map(m => `<div class="m" data-id="${esc(m.id)}">
+      <input type="text" value="${esc(m.name)}" data-k="name" aria-label="名字">
+      <select data-k="group"><option value="男" ${m.group==='男'?'selected':''}>男</option><option value="女" ${m.group==='女'?'selected':''}>女</option><option value="" ${!m.group?'selected':''}>其他</option></select>
+      <select data-k="type"><option value="sp" ${m.type!=='pp'?'selected':''}>季打</option><option value="pp" ${m.type==='pp'?'selected':''}>計次</option></select>
+      <button class="btn small danger" data-del="${esc(m.id)}" aria-label="刪除">✕</button></div>`).join('') || '<p class="hint">還沒有球友。</p>';
+}
+
+/* ---------- 互動 ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { curTab = b.dataset.tab; render(); window.scrollTo(0,0); });
+$('#seasonSel').onchange = e => { state.current = e.target.value; save(); render(); };
+$('#btnNewSeason').onclick = () => {
+  const cur = season();
+  const name = prompt('新一季的名稱', '');
+  if (!name) return;
+  const copy = cur.members.length && confirm('沿用目前這一季的球友名單嗎？');
+  const s = newSeason(name, copy ? cur : null);
+  state.seasons.push(s); state.current = s.id; save(); curTab = 'set'; render();
+};
+
+$('#attTable').addEventListener('click', e => {
+  const td = e.target.closest('td.cell'); const th = e.target.closest('thead th[data-g]');
+  const s = season();
+  if (td && td.dataset.m) {
+    const m = s.members.find(x => x.id === td.dataset.m); m.att = m.att || {};
+    const cur = m.att[td.dataset.g] || '';
+    const nx = cur === '' ? 'V' : (cur === 'V' ? 'X' : '');
+    if (nx) m.att[td.dataset.g] = nx; else delete m.att[td.dataset.g];
+    save(); renderAtt(s);
+  } else if (th) openGameSheet(+th.dataset.g);
+});
+
+function openGameSheet(gi){
+  const s = season(); const g = s.games[gi];
+  const mask = document.createElement('div'); mask.className = 'mask';
+  mask.innerHTML = `<div class="sheet"><h3>${esc(g.date)} 這一場</h3>
+    <div class="opt">
+      <button data-ac="0" class="${!g.cancel && !g.noAC?'on':''}">冷氣正常</button>
+      <button data-ac="0.5" class="${!g.cancel && g.noAC===0.5?'on':''}">只開 1 台（退半場冷氣費）</button>
+      <button data-ac="1" class="${!g.cancel && g.noAC===1?'on':''}">沒開冷氣（退一場冷氣費）</button>
+      <button data-cancel="1" class="${g.cancel?'on':''}">停打（每個人都退這一場）</button>
+    </div>
+    <div class="row"><input type="text" id="gDate" value="${esc(g.date)}" style="flex:1" aria-label="日期">
+      <button class="btn small danger" id="gDel">刪除這場</button><button class="btn small primary" id="gOk">完成</button></div></div>`;
+  document.body.appendChild(mask);
+  const close = () => { const d = mask.querySelector('#gDate').value.trim(); if (d) g.date = d; save(); mask.remove(); render(); };
+  mask.addEventListener('click', e => {
+    if (e.target === mask) return close();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ac !== undefined) { g.noAC = Number(b.dataset.ac); g.cancel = false; close(); }
+    else if (b.dataset.cancel) { g.cancel = !g.cancel; g.noAC = 0; close(); }
+    else if (b.id === 'gDel') { if (confirm('刪除 '+g.date+' 這一場？')) { s.games.splice(gi,1); s.members.forEach(m => m.att && delete m.att[g.id]); save(); mask.remove(); render(); } }
+    else if (b.id === 'gOk') close();
+  });
+}
+
+$('#btnAddGame').onclick = () => {
+  const s = season(); const last = s.games[s.games.length-1];
+  let date = '';
+  if (last && last.iso) { const d = new Date(last.iso+'T00:00:00'); d.setDate(d.getDate()+7); s.games.push({id:uid('g'), date:(d.getMonth()+1)+'/'+d.getDate(), iso:ymd(d), noAC:0, cancel:false}); }
+  else { date = prompt('日期（例如 1/4）'); if (!date) return; s.games.push({id:uid('g'), date, noAC:0, cancel:false}); }
+  save(); render();
+};
+
+function bindNum(id, key){ $(id).onchange = e => { const s = season(); s[key] = e.target.value === '' ? '' : Number(e.target.value); save(); render(); }; }
+$('#sName').onchange = e => { season().name = e.target.value.trim() || '未命名'; save(); render(); };
+$('#sRound').onchange = e => { season().roundUp = e.target.checked; save(); render(); };
+document.querySelectorAll('.thx').forEach(el => el.onchange = () => { state.thanks = thanksTexts(); state.thanks[el.dataset.k] = el.value.trim(); save(); render(); toast('感謝語已更新'); });
+$('#btnThanksReset').onclick = () => { if (!confirm('把四段感謝語還原成預設文字？')) return; delete state.thanks; save(); render(); toast('已還原預設'); };
+bindNum('#sFee','fee'); bindNum('#sAc','acRefund'); bindNum('#sNext','nextFee');
+$('#btnGenGames').onclick = () => {
+  const s = season(); const start = $('#gStart').value; const n = +$('#gCount').value;
+  if (!start || !n) return toast('請填第一場日期和場數');
+  const fresh = genGames(start, n);
+  // 保留同一天的紀錄
+  fresh.forEach(g => { const old = s.games.find(o => o.date === g.date); if (old) { g.id = old.id; g.noAC = old.noAC; g.cancel = old.cancel; } });
+  const keep = new Set(fresh.map(g => g.id));
+  s.members.forEach(m => Object.keys(m.att||{}).forEach(k => { if (!keep.has(k)) delete m.att[k]; }));
+  s.games = fresh; s.start = start; save(); render(); toast('場次已更新');
+};
+$('#btnAddM').onclick = () => { season().members.push({id:uid('m'), name:'新球友', group:'男', type:'sp', att:{}}); save(); render(); };
+$('#mList').addEventListener('change', e => {
+  const row = e.target.closest('.m'); if (!row) return;
+  const m = season().members.find(x => x.id === row.dataset.id); m[e.target.dataset.k] = e.target.value; save();
+});
+$('#mList').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.del; if (!id) return;
+  const s = season(); const m = s.members.find(x => x.id === id);
+  if (confirm('刪除 '+m.name+'？')) { s.members = s.members.filter(x => x.id !== id); save(); render(); }
+});
+$('#btnDelSeason').onclick = () => {
+  const s = season();
+  if (!confirm('確定刪除「'+s.name+'」？這一季的出席紀錄會一起刪掉。')) return;
+  state.seasons = state.seasons.filter(x => x.id !== s.id);
+  if (!state.seasons.length) state.seasons.push(newSeason('新的一季'));
+  state.current = state.seasons[0].id; save(); curTab = 'att'; render();
+};
+$('#whoSel').onchange = e => { whoId = e.target.value; renderRes(season()); };
+document.querySelectorAll('#msgMode button').forEach(b => b.onclick = () => { msgMode = b.dataset.m; renderRes(season()); });
+$('#btnCopy').onclick = async () => {
+  const t = $('#lineMsg').value;
+  try { await navigator.clipboard.writeText(t); } catch(e) { $('#lineMsg').select(); document.execCommand('copy'); }
+  toast('已複製');
+};
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#btnCSV').onclick = () => {
+  const s = season(); const {rows} = calcSeason(s);
+  const head = ['球友','類型','出席','請假','沒冷氣','季費','季末退款','計次應付'].concat(s.nextFee ? ['下季應繳'] : []);
+  const lines = [head.join(',')];
+  rows.forEach(({m,c}) => lines.push([m.name, m.type==='pp'?'計次':'季打', c.attended, c.absent+c.blank+c.cancelled, c.noAC, c.seasonFee, c.refund, c.due].concat(s.nextFee ? [m.type==='pp'?'':c.next] : []).map(v => { let t = String(v); if (/^[=+\-@\t\r]/.test(t) && isNaN(Number(t))) t = "'" + t; return `"${t.replace(/"/g,'""')}"`; }).join(',')));
+  download(s.name + '_結算.csv', '\ufeff' + lines.join('\n'), 'text/csv');
+};
+function publicData(){
+  const seasons = state.seasons.map(se => {
+    const {rows} = calcSeason(se);
+    const coP = carryFor(se);
+    return {
+      thanks: thanksTexts(se),
+      leavers: coP ? coP.rows.filter(r => r.kind === '退出').map(r => ({name: r.name, carry: {prevSeason: coP.prev.name, prevRefund: r.prevRefund, seasonFee: 0, net: r.net, kind: '退出', status: '退季打'}})) : [],
+      name: se.name, fee: Number(se.fee)||0, acRefund: Number(se.acRefund)||0, nextFee: se.nextFee ? Number(se.nextFee) : null,
+      games: se.games.map((g, gi) => ({date: g.date, noAC: Number(g.noAC)||0, cancel: !!g.cancel, played: gamePlayed(se, gi)})),
+      people: rows.map(({m,c}) => ({
+        name: m.name, type: m.type === 'pp' ? 'pp' : 'sp',
+        marks: se.games.map(g => (m.att||{})[g.id] || ''),
+        attended: c.attended, leave: c.absent + c.blank + c.cancelled, noAC: c.noAC,
+        seasonFee: c.seasonFee, refund: c.refund, due: c.due, next: c.next === undefined ? null : c.next,
+        carry: (() => { const co = carryFor(se); const r = co && co.rows.find(x => x.id === m.id); return r ? {prevSeason: co.prev.name, prevRefund: r.prevRefund, seasonFee: r.seasonFee, net: r.net, kind: r.kind, status: r.status} : null; })()
+      }))
+    };
+  });
+  return {app: 'season-fee', version: APP_VERSION, updated: new Date().toISOString(),
+    current: state.seasons.findIndex(x => x.id === state.current), seasons};
+}
+/* 查詢資料加密：PBKDF2-SHA256 60 萬次導出金鑰，AES-GCM 256 加密 */
+const ENC_ITER = 600000;
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+async function encryptData(obj, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: ENC_ITER, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  let bin = ''; for (let i = 0; i < ct.length; i += 8192) bin += String.fromCharCode(...ct.subarray(i, i + 8192));
+  return {app: 'season-fee', enc: 'aes-gcm-pbkdf2-v1', iter: ENC_ITER, salt: b64(salt), iv: b64(iv), ct: btoa(bin)};
+}
+$('#btnPublish').onclick = async () => {
+  const pw = $('#pw1').value, pw2 = $('#pw2').value;
+  if (pw.length < 8) return toast('密碼至少 8 個字');
+  if (pw !== pw2) return toast('兩次密碼不一樣');
+  if (!(window.crypto && crypto.subtle)) return toast('這個瀏覽器不能加密，請用 Chrome 或 Safari 開');
+  const btn = $('#btnPublish'); btn.disabled = true; btn.textContent = '加密中…';
+  try {
+    const out = await encryptData(publicData(), pw);
+    download('data.json', JSON.stringify(out), 'application/json');
+    $('#pw1').value = ''; $('#pw2').value = '';
+    toast('已下載加密的 data.json，上傳到查詢頁資料夾就會更新');
+  } catch (e) { toast('加密失敗，請再試一次'); }
+  btn.disabled = false; btn.textContent = '加密並匯出 data.json';
+};
+$('#btnExport').onclick = () => download('季打收退費備份_' + ymd(new Date()) + '.json', JSON.stringify(state, null, 1), 'application/json');
+$('#fileJson').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = cleanState(JSON.parse(await f.text())); if (!d) throw 0; if (confirm('用這份備份取代目前所有資料？')) { state = d; save(); render(); toast('已還原'); } }
+  catch(err) { toast('這不是備份檔'); }
+  e.target.value = '';
+};
+
+function loadXlsxLib(){
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = XLSX_CDN; sc.integrity = XLSX_SRI; sc.crossOrigin = 'anonymous'; sc.referrerPolicy = 'no-referrer'; sc.onload = ok; sc.onerror = () => bad(new Error('讀取 Excel 工具失敗，請確認網路')); document.head.appendChild(sc); });
+}
+$('#fileXlsx').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    await loadXlsxLib();
+    pendingWorkbook = XLSX.read(await f.arrayBuffer(), {type:'array', cellDates:true});
+    $('#sheetSel').innerHTML = pendingWorkbook.SheetNames.map((n,i) => `<option ${i===pendingWorkbook.SheetNames.length-1?'selected':''}>${esc(n)}</option>`).join('');
+    $('#importPick').classList.remove('hidden');
+  } catch(err) { toast(err.message || '讀不到這個檔案'); }
+  e.target.value = '';
+};
+$('#btnDoImport').onclick = () => {
+  if (!pendingWorkbook) return;
+  const name = $('#sheetSel').value;
+  const ws = pendingWorkbook.Sheets[name];
+  const aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null, blankrows:true});
+  try {
+    const p = parseAttendanceSheet(aoa, name);
+    const s = {id:uid('s'), name: p.name, fee: season().fee || 275, acRefund: season().acRefund || 41, nextFee:'', start:'',
+      games: p.games.map(g => ({...g, id: uid('g'), _old: g.id})), members: []};
+    const map = {}; s.games.forEach(g => { map[g._old] = g.id; delete g._old; });
+    s.members = p.members.map(m => { const att = {}; Object.keys(m.att).forEach(k => att[map[k]] = m.att[k]); return {id:uid('m'), name:m.name, group:m.group, type:m.type, att}; });
+    state.seasons.push(s); state.current = s.id; save();
+    $('#importPick').classList.add('hidden'); pendingWorkbook = null;
+    curTab = 'res'; render(); window.scrollTo(0,0);
+    toast(`匯入 ${s.members.length} 位球友、${s.games.length} 場`);
+  } catch(err) { toast(err.message); }
+};
+
+render();
+</script>
+</body>
+</html>
