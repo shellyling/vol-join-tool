@@ -251,8 +251,8 @@
 
 <script>
 /* 季打收退費小幫手 */
-const APP_VERSION = '1.11.0';
-const APP_DATE = '2026-12-30';
+const APP_VERSION = '1.12.0';
+const APP_DATE = '2026-12-31';
 const STORE_KEY = 'seasonFee.v1';
 const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const XLSX_SRI = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; // 檔案被換掉就不會執行
@@ -556,9 +556,9 @@ function renderAtt(s){
     });
   });
   if (!s.members.length) h += `<tr><td colspan="${s.games.length+3}" style="padding:18px;color:#6B6F7B">還沒有球友，到「設定」新增名單或匯入 Excel。</td></tr>`;
-  h += '<tr class="grp"><td colspan="'+(s.games.length+3)+'">每場出席人數</td></tr><tr><td class="name">季打出席</td>';
+  h += '<tr class="grp"><td colspan="'+(s.games.length+3)+'">每場出席人數</td></tr><tr><td class="name">出席總數</td>';
   s.games.forEach((g, gi) => {
-    const n = s.members.filter(m => m.type!=='pp' && (m.att||{})[g.id]==='V').length;
+    const n = s.members.filter(m => (m.att||{})[g.id]==='V').length; // 季打和計次都算
     h += `<td class="sum">${g.cancel ? '–' : (played[gi] ? n : '')}</td>`;
   });
   h += '<td></td><td></td></tr></tbody>';
